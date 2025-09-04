@@ -1,0 +1,230 @@
+<!-- Code Buffy - Modern Developer Chatbot -->
+<div class="app-container h-screen flex flex-col bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
+  
+  <!-- Header -->
+  <header class="flex-shrink-0 p-4 bg-black/20 backdrop-blur-md border-b border-white/20">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <h1 class="text-2xl font-bold text-white">🧧 {{ title() }}</h1>
+        <span class="text-white/60 text-sm">AI Developer Assistant</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <!-- Theme Toggle -->
+        <button 
+          (click)="toggleTheme()"
+          class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+          title="Toggle Theme">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+        <!-- Settings -->
+        <button 
+          (click)="onSettingsToggle()"
+          class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+          title="Settings">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full p-4 space-y-4">
+    
+    <!-- Messages Container -->
+    <div class="flex-1 overflow-y-auto space-y-4 min-h-0">
+      
+      <!-- Welcome Message -->
+      <div *ngIf="messages().length === 0" class="text-center py-12">
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 max-w-md mx-auto">
+          <h2 class="text-xl font-semibold text-white mb-2">Welcome to {{ title() }}!</h2>
+          <p class="text-white/80 text-sm">Your AI-powered developer assistant. Ask me anything about coding, debugging, or development best practices.</p>
+          <div class="mt-4 flex justify-center space-x-4 text-xs text-white/60">
+            <span>• Code Analysis</span>
+            <span>• Bug Fixes</span>
+            <span>• Best Practices</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message List -->
+      <div *ngFor="let message of messages(); trackBy: trackMessage" 
+           class="flex" 
+           [class.justify-end]="message.role === 'user'"
+           [class.justify-start]="message.role === 'assistant'">
+        
+        <!-- User Message -->
+        <div *ngIf="message.role === 'user'" 
+             class="bg-white/20 backdrop-blur-md rounded-2xl rounded-br-md px-4 py-3 max-w-xs sm:max-w-md lg:max-w-lg">
+          <p class="text-white text-sm">{{ message.content }}</p>
+          <div class="text-xs text-white/60 mt-1">{{ message.timestamp | date:'short' }}</div>
+        </div>
+
+        <!-- Assistant Message -->
+        <div *ngIf="message.role === 'assistant'" 
+             class="bg-white/30 backdrop-blur-md rounded-2xl rounded-bl-md px-4 py-3 max-w-xs sm:max-w-md lg:max-w-lg">
+          <div class="flex items-start space-x-2">
+            <div class="flex-shrink-0 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center text-xs font-bold text-white">
+              🧧
+            </div>
+            <div class="flex-1">
+              <p class="text-white text-sm" [innerHTML]="formatMessage(message.content)"></p>
+              <div class="text-xs text-white/60 mt-1 flex items-center justify-between">
+                <span>{{ message.timestamp | date:'short' }}</span>
+                <div class="flex space-x-1">
+                  <!-- Copy Button -->
+                  <button 
+                    (click)="copyMessage(message.content)"
+                    class="p-1 hover:bg-white/20 rounded transition-colors"
+                    title="Copy message">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/>
+                      <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <!-- Streaming indicator -->
+              <div *ngIf="message.isStreaming" class="mt-2">
+                <div class="flex items-center space-x-1 text-white/60">
+                  <div class="animate-pulse w-1 h-1 bg-white rounded-full"></div>
+                  <div class="animate-pulse w-1 h-1 bg-white rounded-full" style="animation-delay: 0.2s"></div>
+                  <div class="animate-pulse w-1 h-1 bg-white rounded-full" style="animation-delay: 0.4s"></div>
+                  <span class="text-xs ml-2">AI is typing...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="flex-shrink-0">
+      <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+        
+        <!-- Voice Transcript Display -->
+        <div *ngIf="isListening() || currentTranscript()" 
+             class="mb-3 p-3 bg-white/10 rounded-lg border border-white/30">
+          <div class="flex items-center space-x-2 mb-2">
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+              <div class="w-2 h-2 bg-red-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+              <div class="w-2 h-2 bg-red-300 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+            </div>
+            <span class="text-white/80 text-sm font-medium">
+              {{ isListening() ? 'Listening...' : 'Voice Input' }}
+            </span>
+          </div>
+          <p class="text-white text-sm">{{ currentTranscript() || 'Say something...' }}</p>
+        </div>
+
+        <!-- Input Form -->
+        <form (ngSubmit)="sendMessage()" #messageForm="ngForm" class="flex space-x-3">
+          <!-- Text Input -->
+          <div class="flex-1 relative">
+            <textarea 
+              [(ngModel)]="messageText"
+              name="messageText"
+              #messageInput
+              placeholder="Ask me anything about coding, debugging, or development..."
+              class="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-white/50 resize-none focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              rows="1"
+              (keydown)="onKeyDown($event)"
+              [disabled]="isLoading()"></textarea>
+          </div>
+
+          <!-- Voice Button -->
+          <button 
+            type="button"
+            (click)="toggleVoiceInput()"
+            [class.bg-red-500]="isListening()"
+            [class.bg-white/20]="!isListening()"
+            [class.hover:bg-red-600]="isListening()"
+            [class.hover:bg-white/30]="!isListening()"
+            class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-white transition-colors"
+            [title]="isListening() ? 'Stop listening' : 'Start voice input'">
+            <svg *ngIf="!isListening()" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
+            </svg>
+            <svg *ngIf="isListening()" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+
+          <!-- Send Button -->
+          <button 
+            type="button"
+            (click)="sendMessage()"
+            [disabled]="!messageText.trim() || isLoading()"
+            [class.bg-orange-500]="messageText.trim() && !isLoading()"
+            [class.hover:bg-orange-600]="messageText.trim() && !isLoading()"
+            [class.bg-white/20]="!messageText.trim() || isLoading()"
+            [class.cursor-not-allowed]="!messageText.trim() || isLoading()"
+            class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-white transition-colors">
+            <svg *ngIf="!isLoading()" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+            </svg>
+            <svg *ngIf="isLoading()" class="w-5 h-5 animate-spin" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Helper Text -->
+        <div class="mt-2 flex justify-between items-center text-xs text-white/50">
+          <span>Press Ctrl+Enter to send • Click mic for voice input</span>
+          <div class="flex items-center space-x-2">
+            <span *ngIf="speechService.isSupported()">🎤 Voice enabled</span>
+            <button 
+              (click)="debugTest()"
+              class="px-2 py-1 bg-purple-500/50 hover:bg-purple-500/70 rounded text-white text-xs">
+              Debug
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container fixed bottom-4 right-4 z-40 space-y-2">
+    <div 
+      *ngFor="let toast of toasts(); trackBy: trackToast"
+      class="toast backdrop-blur-md rounded-lg p-4 text-white shadow-lg animate-slide-in"
+      [ngClass]="getToastClasses(toast)">
+      <div class="flex items-start space-x-2">
+        <div class="flex-shrink-0">
+          <!-- Toast icon based on type -->
+          <svg *ngIf="toast.type === 'success'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          <svg *ngIf="toast.type === 'error'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+          <svg *ngIf="toast.type === 'warning'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+          <svg *ngIf="toast.type === 'info'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h4 class="font-medium">{{ toast.title }}</h4>
+          <p class="text-sm opacity-90">{{ toast.message }}</p>
+        </div>
+        <button 
+          (click)="dismissToast(toast.id)"
+          class="flex-shrink-0 opacity-70 hover:opacity-100 transition-opacity">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

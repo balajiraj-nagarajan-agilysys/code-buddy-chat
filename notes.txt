@@ -1,0 +1,18 @@
+python --version
+
+Create Requirement file
+python-dotenv
+poml==0.0.8
+langchain
+langchain-google-genai
+flask
+flask-cors
+pip install uv
+
+Create Virtual Env
+uv venv
+
+Activate Env
+.venv\Scripts\activate
+
+uv pip install -r requirement  
